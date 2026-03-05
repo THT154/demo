@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test API Connection</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+        }
+        .test-box {
+            border: 1px solid #ddd;
+            padding: 20px;
+            margin: 10px 0;
+            border-radius: 5px;
+        }
+        .success { background: #d4edda; border-color: #c3e6cb; }
+        .error { background: #f8d7da; border-color: #f5c6cb; }
+        .info { background: #d1ecf1; border-color: #bee5eb; }
+        button {
+            padding: 10px 20px;
+            margin: 5px;
+            cursor: pointer;
+        }
+        pre {
+            background: #f4f4f4;
+            padding: 10px;
+            overflow-x: auto;
+        }
+    </style>
+</head>
+<body>
+    <h1>🔧 Test API Connection</h1>
+    
+    <div class="test-box info">
+        <h3>Server Info</h3>
+        <p>API URL: <strong id="api-url">http://localhost:8000</strong></p>
+        <p>Current URL: <strong id="current-url"></strong></p>
+    </div>
+
+    <div class="test-box">
+        <h3>Test 1: Root Endpoint</h3>
+        <button onclick="testRoot()">Test GET /</button>
+        <div id="result-root"></div>
+    </div>
+
+    <div class="test-box">
+        <h3>Test 2: Login API</h3>
+        <button onclick="testLogin()">Test POST /login (admin/admin123)</button>
+        <div id="result-login"></div>
+    </div>
+
+    <div class="test-box">
+        <h3>Test 3: Get Rooms</h3>
+        <button onclick="testRooms()">Test GET /rooms</button>
+        <div id="result-rooms"></div>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost:8000';
+        
+        document.getElementById('current-url').textContent = window.location.href;
+        
+        async function testRoot() {
+            const resultDiv = document.getElementById('result-root');
+            resultDiv.innerHTML = '<p>Testing...</p>';
+            
+            try {
+                const response = await fetch(`${API_URL}/`);
+                const data = await response.json();
+                
+                resultDiv.innerHTML = `
+                    <p style="color: green;">✅ Success! Status: ${response.status}</p>
+                    <pre>${JSON.stringify(data, null, 2)}</pre>
+                `;
+            } catch (error) {
+                resultDiv.innerHTML = `
+                    <p style="color: red;">❌ Error: ${error.message}</p>
+                    <p>Kiểm tra:</p>
+                    <ul>
+                        <li>Server có đang chạy không? (python -m uvicorn main:app --reload)</li>
+                        <li>Có mở đúng URL không? (http://localhost:8000/static/test.html)</li>
+                        <li>CORS có được cấu hình không?</li>
+                    </ul>
+                `;
+            }
+        }
+        
+        async function testLogin() {
+            const resultDiv = document.getElementById('result-login');
+            resultDiv.innerHTML = '<p>Testing...</p>';
+            
+            try {
+                const formData = new URLSearchParams();
+                formData.append('username', 'admin');
+                formData.append('password', 'admin123');
+                
+                const response = await fetch(`${API_URL}/login`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/x-www-form-urlencoded',
+                    },
+                    body: formData
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    resultDiv.innerHTML = `
+                        <p style="color: green;">✅ Login Success! Status: ${response.status}</p>
+                        <pre>${JSON.stringify(data, null, 2)}</pre>
+                    `;
+                } else {
+                    resultDiv.innerHTML = `
+                        <p style="color: orange;">⚠️ Login Failed! Status: ${response.status}</p>
+                        <pre>${JSON.stringify(data, null, 2)}</pre>
+                    `;
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `
+                    <p style="color: red;">❌ Error: ${error.message}</p>
+                `;
+            }
+        }
+        
+        async function testRooms() {
+            const resultDiv = document.getElementById('result-rooms');
+            resultDiv.innerHTML = '<p>Testing...</p>';
+            
+            try {
+                const response = await fetch(`${API_URL}/rooms`);
+                const data = await response.json();
+                
+                resultDiv.innerHTML = `
+                    <p style="color: green;">✅ Success! Status: ${response.status}</p>
+                    <p>Found ${data.length} rooms</p>
+                    <pre>${JSON.stringify(data, null, 2)}</pre>
+                `;
+            } catch (error) {
+                resultDiv.innerHTML = `
+                    <p style="color: red;">❌ Error: ${error.message}</p>
+                `;
+            }
+        }
+    </script>
+</body>
+</html>
